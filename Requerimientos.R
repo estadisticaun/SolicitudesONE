@@ -12518,9 +12518,9 @@ PAES_Aspirantes_23_26 <- UnalData::Aspirantes |> filter(YEAR >= 2023, PAES %in% 
 PAES_Aspirantes_08_22 <- UnalData::Aspirantes |> filter(between(YEAR, 2008, 2022), PAES %in% c("Comunidades indígenas", 
                                                                                                "Población afrocolombiana", 
                                                                                                "Victimas del conflicto armado interno en Colombia")) |> 
-  select("ID", "YEAR", "SEMESTRE", "DEP_NAC":"LAT_CIU_RES", "PAES", "SEXO", "ESTRATO_ORIG", "EDAD_MOD", 
+  select("YEAR", "SEMESTRE", "DEP_NAC":"LAT_CIU_RES", "PAES", "SEXO", "ESTRATO_ORIG", "EDAD_MOD", 
          "DISCAPACIDAD", "TIPO_DISC", "ADMITIDO",   "SNIES_SEDE", "INS_SEDE_NOMBRE", 
-         "COD_PADRE", "SNIES_PROGRA", "PROGRAMA_2", "CA_CINE", "CD_CINE", "AREA_CINE")
+         "COD_PADRE", "SNIES_PROGRA", "PROGRAMA_2", "CA_CINE", "CD_CINE", "AREA_CINE") 
 
 
 # 
@@ -12567,12 +12567,62 @@ Base_ID <- bind_rows(PAES_Aspirantes_23_26 |> select(ID) |> mutate(Población = 
                      
 # Adicionar Código de Seguimiento y eliminar ID de individuos
 
+PAES_Aspirantes_23_26 <- left_join(PAES_Aspirantes_23_26, Base_ID, by = "ID") |> 
+                         relocate(`Código Seguimiento`, .before = YEAR) |> 
+                         select(-ID)
+
+PAES_Aspirantes <- bind_rows(PAES_Aspirantes_08_22, PAES_Aspirantes_23_26) |>  # Unir bases de aspirantes
+  relocate(`Código Seguimiento`, .before = YEAR) 
+
+
+ PAES_Matriculados <- left_join(PAES_Matriculados, Base_ID, by = "ID") |> 
+  relocate(`Código Seguimiento`, .before = YEAR) |> 
+  select(-ID) 
+  
+
+PAES_Graduados <- left_join(PAES_Graduados, Base_ID, by = "ID") |> 
+  relocate(`Código Seguimiento`, .before = YEAR) |> 
+  select(-ID)
+
+PAES_Saber <- left_join(PAES_Saber, Base_ID, by = "ID") |> 
+  relocate(`Código Seguimiento`, .before = YEAR) |> 
+  select(-ID)
+ 
 
 
 
+##%######################################################%##
+#                                                          #
+####              142 Solicitud 11-11-2026              ####
+#                                                          #
+##%######################################################%##
+
+
+# GNFA - Tabla matricula 2026-1 
+# Nivel de Formación vs Sedes
+
+Tabla <- UnalData::Matriculados |> filter(YEAR == 2026, SEMESTRE == 1) |> 
+         summarise(Total = n(), .by = c(TIPO_NIVEL, SEDE_NOMBRE_MAT)) |> 
+         pivot_wider(names_from = TIPO_NIVEL , values_from = c(Total), values_fill = 0) |> 
+         relocate(Postgrado, .after = Pregrado) |> 
+         rename(Sede = SEDE_NOMBRE_MAT)
 
 
 
+##%######################################################%##
+#                                                          #
+####              143 Solicitud 1-12-2026              ####
+#                                                          #
+##%######################################################%##
+
+# Solicitante: Secretaría General
+# Consulta Código EK histórico Saber Pro UNAL
+
+
+View(head(UnalData::SaberPro, 20))
+
+Saber_Consolidado <- UnalData::SaberPro |> select(YEAR, TID, ID, SNP, SNIES_PROGRA, PROGRAMA) |> 
+                     mutate(Repeticiones = n(), .by = ID)
 
 
 
