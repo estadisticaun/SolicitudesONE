@@ -12619,11 +12619,36 @@ Tabla <- UnalData::Matriculados |> filter(YEAR == 2026, SEMESTRE == 1) |>
 # Consulta Código EK histórico Saber Pro UNAL
 
 
-View(head(UnalData::SaberPro, 20))
-
 Saber_Consolidado <- UnalData::SaberPro |> select(YEAR, TID, ID, SNP, SNIES_PROGRA, PROGRAMA) |> 
                      mutate(Repeticiones = n(), .by = ID)
 
+##%######################################################%##
+#                                                          #
+####              144 Solicitud 9-12-2026              ####
+#                                                          #
+##%######################################################%##
+
+# Solicitante: LAURA ISABEL VERA ZAPATA - Representante a la Cámara
+# Derecho de Petición PQRS 126870
+
+# Matriculados Primera Vez - 
+# desagregada semestralmente, por programa académico (carrera) y por sede territorial
+
+# Base provisional matricula pvez 2026-2
+Mat_Pvez_PRE_262 <- read_excel("Datos/Fuentes/2026_2_Matricula_Provisional.xlsx") |> 
+  filter(TIPO_NIVEL == "Pregrado", MAT_PVEZ == "Sí") |> 
+  select(YEAR, SEMESTRE, SEDE_NOMBRE_MAT, IES_PADRE, SNIES_PROGRA, PROGRAMA) |> 
+  select(YEAR, SEMESTRE, SEDE_NOMBRE_MAT, IES_PADRE, SNIES_PROGRA, PROGRAMA) |> 
+  rename(COD_PADRE = IES_PADRE)
+  
+# Base histórica pvez
+Mat_Pvez_PRE_Hist <- UnalData::Matriculados |> filter(TIPO_NIVEL == "Pregrado", YEAR >= 2018, MAT_PVEZ == "Sí") |> 
+  select(YEAR, SEMESTRE, SEDE_NOMBRE_MAT, COD_PADRE, SNIES_PROGRA, PROGRAMA) 
+
+# Unir archivos y consolidar
+
+Mat_Pvez_PRE <- bind_rows(Mat_Pvez_PRE_Hist, Mat_Pvez_PRE_262) |> 
+                summarise(Total = n(), .by = c(YEAR, SEMESTRE, SEDE_NOMBRE_MAT, COD_PADRE, SNIES_PROGRA, PROGRAMA))
 
 
 
